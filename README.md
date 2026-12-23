@@ -11,7 +11,7 @@ The screenshot shows the footer in iTerm2 with Claude Code's `dark-ansi` theme. 
 The footer adds three rows under Claude Code's own footer line, and two items at the end of that line. Claude Code's line itself (the permission mode, the background-agent count and so on) is left as it is.
 
 - **Model and effort.** The model and the effort level are added at the end of Claude Code's footer line, for example `Opus 5.5 · high effort`. The effort level is read from your settings when a session starts and then from each request Claude Code sends, so it follows `/effort` and `/model` changes.
-- **Context figures.** The first new row shows the tokens in use, the model's context window, the percentage used, and the token count at which auto-compaction runs. The percentage turns yellow at 70% of the way to the auto-compact point and red at 90%.
+- **Context figures.** The first new row shows the tokens in use, the size of the context window (or of the auto-compact window, if that is smaller), the percentage of it used, and the token count at which auto-compaction runs. The percentage turns yellow at 70% of the way to the auto-compact point and red at 90%.
 - **Context bar.** The bar shows the window split by category, in the colors `/context` uses (system prompt, system tools, MCP tools, memory files, skills, messages, and so on). The free space (`─`) comes next, and the auto-compact buffer (`░`) is at the far end.
 - **Legend.** The row under the bar lists each category with its tokens. In a narrow terminal, the smallest categories are merged into "other", and the bar shrinks to match.
 - **Limits or costs.** A column on the right shows what you can run out of, which depends on how Claude Code is billed for you. The next section describes it.

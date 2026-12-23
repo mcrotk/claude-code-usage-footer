@@ -117,11 +117,14 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 // Gathering the figures
 // ---------------------------------------------------------------------------
 
-/** Turns the engine's /context breakdown into the context half of the snapshot. */
-function contextFromBreakdown(
-  breakdown: SessionContextBreakdown,
-  windowTokens: number,
-): ContextFigures {
+/**
+ * Turns the engine's /context breakdown into the context half of the snapshot.
+ *
+ * The window is the one the breakdown measures against, not the model's own:
+ * the categories, free space and buffer add up to it, so the figures and the
+ * bar agree when a smaller auto-compact window is in effect.
+ */
+function contextFromBreakdown(breakdown: SessionContextBreakdown): ContextFigures {
   // Deferred rows are tool schemas loaded on demand; /context leaves them out
   // of its grid because they don't occupy the window, so the bar does too.
   const categories: Category[] = breakdown.categories
@@ -139,8 +142,7 @@ function contextFromBreakdown(
   return {
     categories,
     usedTokens: breakdown.totalTokens,
-    barTokens: breakdown.rawMaxTokens,
-    windowTokens,
+    windowTokens: breakdown.rawMaxTokens,
     threshold: breakdown.isAutoCompactEnabled
       ? (breakdown.autoCompactThreshold ?? null)
       : null,
@@ -166,7 +168,7 @@ function nextSnapshot(prev: Snapshot | null, usage: SessionUsage): Snapshot {
   return {
     // Without a new breakdown (only the limits moved), keep the last one.
     context: breakdown
-      ? contextFromBreakdown(breakdown, usage.context.window)
+      ? contextFromBreakdown(breakdown)
       : (prev?.context ?? null),
     limits: limitsFrom(usage.rateLimits),
     costUsd: usage.cost?.usd ?? prev?.costUsd ?? null,
@@ -729,6 +731,14 @@ export const register: Register = on => {
     await $.store.set(VIEW_KEY, chosen)
     await update($, view, () => chosen)
     return { text: VIEW_MESSAGES[choice] }
+  })
+
+  // /autocompact changes the window the figures are measured against without
+  // moving the context itself, so session.measure doesn't follow it.
+  on('command.run', { command: 'autocompact' }, async ($, e, next) => {
+    const result = await next(e)
+    await refresh($, true)
+    return result
   })
 
   // Each main-loop request to the model says which model and effort it was

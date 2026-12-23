@@ -21,9 +21,7 @@ export type ContextFigures = {
   categories: Category[]
   /** Estimated tokens in use (the breakdown's total, as /context shows it). */
   usedTokens: number
-  /** The span the bar is drawn over: the window the breakdown measures against. */
-  barTokens: number
-  /** The model's context window. */
+  /** The window in effect: the auto-compact window, or the model's limit when that is smaller. */
   windowTokens: number
   /** Where auto-compaction runs, or null when it is off. */
   threshold: number | null
